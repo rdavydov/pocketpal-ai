@@ -28,6 +28,7 @@ import {
 } from '../../src/store/draftResolution';
 import {resolveModelCaps} from '../../src/utils/modelCaps';
 import {samplerDefaultsFor} from '../../src/utils/remoteCaps';
+import {isDraftOnlyModel} from '../../src/utils/mtp';
 import type {
   CapabilityEnv,
   ModelCapabilityView,
@@ -73,6 +74,8 @@ class MockModelStore {
   lastUsedModelId: any;
   checkSpaceAndDownload: jest.Mock;
   getDownloadProgress: jest.Mock;
+  updateModelHash: jest.Mock;
+  fetchAndUpdateModelFileDetails: jest.Mock;
   manualReleaseContext: jest.Mock;
   addHFModel: jest.Mock;
   registerOnboardingPalModel: jest.Mock;
@@ -137,6 +140,8 @@ class MockModelStore {
       reprobeRemoteCapsAfterCompletion: false,
       checkSpaceAndDownload: false,
       getDownloadProgress: false,
+      updateModelHash: false,
+      fetchAndUpdateModelFileDetails: false,
       manualReleaseContext: false,
       addHFModel: false,
       registerOnboardingPalModel: false,
@@ -206,6 +211,10 @@ class MockModelStore {
     this.reprobeRemoteCapsAfterCompletion = jest.fn();
     this.checkSpaceAndDownload = jest.fn().mockResolvedValue(undefined);
     this.getDownloadProgress = jest.fn();
+    this.updateModelHash = jest.fn();
+    this.fetchAndUpdateModelFileDetails = jest
+      .fn()
+      .mockResolvedValue(undefined);
     this.manualReleaseContext = jest.fn();
     this.addHFModel = jest.fn();
     this.registerOnboardingPalModel = jest.fn().mockImplementation(
@@ -374,7 +383,9 @@ class MockModelStore {
   }
 
   get availableModels() {
-    return this.models.filter(model => model.isDownloaded);
+    return this.models.filter(
+      model => model.isDownloaded && !isDraftOnlyModel(model),
+    );
   }
 
   get effectiveDraftMode() {
